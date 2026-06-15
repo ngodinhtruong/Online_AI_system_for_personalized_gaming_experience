@@ -1,0 +1,8 @@
+FROM jupyter/all-spark-notebook
+
+USER root
+
+RUN curl -L -o /usr/local/spark/jars/postgresql-42.6.0.jar \
+    https://jdbc.postgresql.org/download/postgresql-42.6.0.jar
+
+USER jovyan
