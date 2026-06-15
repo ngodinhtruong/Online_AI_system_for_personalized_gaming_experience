@@ -1,0 +1,8 @@
+pyspark>=3.4.0
+flask
+psycopg2-binary
+pandas
+scikit-learn
+jupyter
+kafka-python
+SQLAlchemy

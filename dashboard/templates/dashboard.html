@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Realtime Streaming ML Dashboard</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+  <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>Realtime Streaming ML Dashboard</h1>
+        <div class="sub">Metrics, timeline, label distribution, recent predictions grouped by label</div>
+      </div>
+
+      <div class="controls">
+        <div class="control">
+          <label for="refreshMs">Refresh</label>
+          <select id="refreshMs">
+            <option value="500">500 ms</option>
+            <option value="1000" selected>1000 ms</option>
+            <option value="2000">2000 ms</option>
+            <option value="5000">5000 ms</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label for="tableFilter">Table filter</label>
+          <input id="tableFilter" type="text" placeholder="Search in tables" />
+        </div>
+
+        <div class="btns">
+          <button id="btnToggle" class="primary">Pause</button>
+          <button id="btnRefresh">Refresh now</button>
+          <button id="btnCollapse" class="danger">Collapse all</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="statusline">
+      <div class="pill">Status: <strong id="statusText">Running</strong></div>
+      <div class="pill">Last updated: <strong id="lastUpdated">-</strong></div>
+      <div class="pill">Lag: <strong id="lagVal">0</strong></div>
+    </div>
+
+    <div class="grid">
+      <div class="charts">
+        <div class="kpis">
+          <div class="card">
+            <div class="hd"><div class="t">Total input rows</div></div>
+            <div class="bd">
+              <div class="kpiVal" id="kpiTotalInput">0</div>
+              <div class="kpiHint">Rows accumulated in player_input</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="hd"><div class="t">Total predictions</div></div>
+            <div class="bd">
+              <div class="kpiVal" id="kpiTotalPred">0</div>
+              <div class="kpiHint">Rows written into player_predictions</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="hd"><div class="t">Total players</div></div>
+            <div class="bd">
+              <div class="kpiVal" id="kpiTotalPlayers">0</div>
+              <div class="kpiHint">Distinct player_id in predictions</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="hd"><div class="t">Spark rate (rows/min)</div></div>
+            <div class="bd">
+              <div class="kpiVal" id="kpiSparkRate">0</div>
+              <div class="kpiHint">Average processed_rows last 1 minute</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chartBox">
+          <div class="hd">
+            <div class="t">Timeline (last 2 minutes)</div>
+            <div class="meta muted" id="timelineMeta">-</div>
+          </div>
+          <div id="timelineChart" class="chart"></div>
+        </div>
+
+        <div class="row2">
+          <div class="chartBox">
+            <div class="hd">
+              <div class="t">Prediction count by label</div>
+              <div class="meta muted">Full DB</div>
+            </div>
+            <div id="labelBar" class="chart chartSmall"></div>
+          </div>
+
+          <div class="chartBox">
+            <div class="hd">
+              <div class="t">Prediction distribution</div>
+              <div class="meta muted">Full DB</div>
+            </div>
+            <div id="labelPie" class="chart chartSmall"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tables">
+        <div class="hd">
+          <div class="left">
+            <p class="t">Recent predictions (grouped by predicted_label)</p>
+            <p class="sub">Each label shows up to 10 newest rows (server returns top 10 per label)</p>
+          </div>
+          <div class="muted" id="tableMeta">-</div>
+        </div>
+        <div class="acc" id="accRoot"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
